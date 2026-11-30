@@ -25,11 +25,39 @@ int main(int argc, char* argv[]){
     num_threads = omp_get_num_threaads();
     printf("Available threads: %d", num_threads);
 
-    long N, local_N, start;
-    double dx;
-    double work;
-    double work_table[size];
+    myid = omp_get_thread_num();
+    printf("Sequential part 1, myid = %d\n", myid);
 
+    int i;
+    long N, start;
+    double dx;
+    double work = 0.0;
+    long segments = N / num_threads;
+    long remainder = N % num_threads;
+    long bounds[num_threads+1];
+    long local_N = 0;
+    bounds[0] = 0;
+    dx = 1.0/N;
+
+    for (int k = 0; k < num_threads; k++){
+        bounds[k+1] = bounds[k] + segments + (k < remainder ? 1 : 0);
+    }
+
+    #pragma omp parallel shared(N, bounds, segment, dx) private(myid, local_N)
+
+    {
+        myid = omp_get_thread_num();
+        printf("Parallel part, myid = %d\n", myid);
+
+        #pragma omp for
+            for (i = 1; i < num_threads; i++){
+                local_N = bounds[j+1] - bounds[j];
+                work += trapezoid(bounds[i] * dx, (bounds[i] + local_N) * dx, local_N, dx);
+            }
+    }
+
+    myid = omp_get_thread_num();
+    printf("Sequential part 2, myid = %d\n", myid);
 
     return 0;
 }
