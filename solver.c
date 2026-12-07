@@ -13,9 +13,6 @@ static double trapezoid(double a, double b, long n, double dx) {
 }
 
 int main(int argc, char* argv[]){
-#ifdef _OPENMP
-    printf("OpenMP supported %d", _OPENMP);
-#endif
     int p;
     long N = 1000000;
     if (argc > 1){N = atol(argv[1]);}
