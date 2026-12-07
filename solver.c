@@ -52,7 +52,7 @@ int main(int argc, char* argv[]){
 
     double t = omp_get_wtime() - start;
 
-    printf("%ld,%.12f,%.9f\n", N, work, t);
+    printf("%ld,%d,%.12f,%.9f\n", N, p, work, t);
 
     return 0;
 }
