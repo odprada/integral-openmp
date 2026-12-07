@@ -26,7 +26,7 @@ int main(int argc, char* argv[]){
     int myid = 0;
     double start = omp_get_wtime();
 
-    #pragma omp parallel shared(N, dx) private(myid, segments, remainder, local_work, local_N)
+    #pragma omp parallel shared(N, dx) private(myid, segments, remainder, local_work, local_N) reduction(+:work)
 
     {
         int num_threads = omp_get_num_threads();
@@ -42,12 +42,7 @@ int main(int argc, char* argv[]){
 
         local_N = bounds[myid+1] - bounds[myid];
         local_work = trapezoid(bounds[myid] * dx, (bounds[myid] + local_N) * dx, local_N, dx);
-
-        #pragma omp critical
-            {
-                work += local_work;
-            }
-
+        work += local_work;
     }
 
     double t = omp_get_wtime() - start;
