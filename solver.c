@@ -20,16 +20,18 @@ int main(int argc, char* argv[]){
     double dx = 1.0/N;
     double work = 0.0;
     omp_set_num_threads(p);
+    long segments, remainder;
+    long local_N = 0;
+    double local_work;
+    int myid = 0;
+    double start = omp_get_wtime();
 
-    #pragma omp parallel
+    #pragma omp parallel shared(N, dx) private(myid, segments, remainder, local_work, local_N)
 
     {
-        long segments, remainder;
-        long local_N = 0;
-        double local_work;
         int num_threads = omp_get_num_threads();
         segments = N / num_threads;
-        int myid = omp_get_thread_num();
+        myid = omp_get_thread_num();
         remainder = N % num_threads;
         long bounds[num_threads+1];
         bounds[0] = 0;
@@ -37,8 +39,6 @@ int main(int argc, char* argv[]){
         for (int k = 0; k < num_threads; k++){
             bounds[k+1] = bounds[k] + segments + (k < remainder ? 1 : 0);
         }
-        
-        printf("Parallel part, myid = %d\n", myid);
 
         local_N = bounds[myid+1] - bounds[myid];
         local_work = trapezoid(bounds[myid] * dx, (bounds[myid] + local_N) * dx, local_N, dx);
@@ -47,6 +47,12 @@ int main(int argc, char* argv[]){
             {
                 work += local_work;
             }
-        }
+
+    }
+
+    double t = omp_get_wtime() - start;
+
+    printf("%ld,%.12f,%.9f\n", N, work, t);
+
     return 0;
 }
